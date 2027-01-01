@@ -11,6 +11,7 @@ jobs:
           MYSQL_DATABASE: executive_test
           MYSQL_USER: executive
           MYSQL_PASSWORD: executive_dev_password
+          JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
         ports: ["3306:3306"]
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"

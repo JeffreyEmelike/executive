@@ -2,7 +2,7 @@
 
 An AI-powered personal productivity and operations assistant: a personal AI chief of staff that will plan and carry out tasks, with user approval for sensitive actions.
 
-> **Status:** M0 (project foundation) is complete. Next is M1 (accounts and authentication). The product features described above are not built yet.
+> **Status:** M0 (foundation) and M1 (accounts and authentication) are complete. Next is M2 (core productivity APIs).
 
 ## Stack
 
@@ -48,13 +48,18 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-| Variable | Purpose | Local default |
-|---|---|---|
-| `ENVIRONMENT` | Environment name | `development` |
-| `LOG_LEVEL` | Logging level | `INFO` |
-| `DATABASE_URL` | MySQL connection | `executive` database on port 3307 |
-| `REDIS_URL` | Redis connection | `redis://127.0.0.1:6379/0` |
-| `FRONTEND_ORIGIN` | Allowed CORS origin | `http://localhost:5173` |
+| Variable          | Purpose                                 | Local default                     |
+| ----------------- | --------------------------------------- | --------------------------------- |
+| `ENVIRONMENT`     | Environment name                        | `development`                     |
+| `LOG_LEVEL`       | Logging level                           | `INFO`                            |
+| `DATABASE_URL`    | MySQL connection                        | `executive` database on port 3307 |
+| `REDIS_URL`       | Redis connection                        | `redis://127.0.0.1:6379/0`        |
+| `FRONTEND_ORIGIN` | Allowed CORS origin                     | `http://localhost:5173`           |
+| `JWT_SECRET`      | Signs access tokens (32+ characters)    | Generate your own                 |
+| `COOKIE_SECURE`   | Send the refresh cookie over HTTPS only | `false` locally                   |
+| `EMAIL_BACKEND`   | `console` or `resend`                   | `console`                         |
+| `RESEND_API_KEY`  | Resend API key                          | Empty                             |
+| `EMAIL_FROM`      | Sender address                          | Example address                   |
 
 Never commit `.env`. The passwords in `.env.example` and `docker-compose.yml` are for local development only.
 
@@ -123,9 +128,9 @@ docker/            Database initialisation
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| Port already in use | Change the host port in `docker-compose.yml` and `.env` |
+| Problem                            | Fix                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| Port already in use                | Change the host port in `docker-compose.yml` and `.env`                            |
 | Access denied on the test database | Run `docker compose down -v`, then `docker compose up -d`. This erases local data. |
-| `No module named app` | Run commands from the project root with the virtual environment active |
-| Health returns 503 | Check both containers and read the logged exception |
+| `No module named app`              | Run commands from the project root with the virtual environment active             |
+| Health returns 503                 | Check both containers and read the logged exception                                |
