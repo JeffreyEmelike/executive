@@ -8,7 +8,7 @@ from app.api.common import Page, UtcDatetime, get_owned, iso, uid
 from app.api.dependencies import current_user
 from app.core.responses import success
 from app.database.connection import get_db
-from app.models import ActivityLog, Notification, User
+from app.models import ActivityLog, Notification, User, AgentExecution
 
 router = APIRouter(tags=["feed"])
 
@@ -52,10 +52,14 @@ def mark_all_read(user: User = Depends(current_user), db: Session = Depends(get_
 @router.get("/activity")
 def activity(start: UtcDatetime | None = Query(None, alias="from"),
              end: UtcDatetime | None = Query(None, alias="to"), page: Page = Depends(),
-             user: User = Depends(current_user), db: Session = Depends(get_db)):
+             user: User = Depends(current_user), db: Session = Depends(get_db),
+             execution_id: UUID | None = None):
     query = select(ActivityLog).where(ActivityLog.user_id == user.id)
     if start:
         query = query.where(ActivityLog.created_at >= start)
     if end:
         query = query.where(ActivityLog.created_at <= end)
+    if execution_id:
+        parent = get_owned(db, AgentExecution, user, execution_id)
+        query = query.where(ActivityLog.execution_id == parent.id)
     return success(page.run(db, query, ActivityLog, activity_data))

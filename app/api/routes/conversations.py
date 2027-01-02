@@ -1,14 +1,15 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.api.common import Page, get_owned, iso, uid
 from app.api.dependencies import current_user
 from app.core.responses import success
+from app.core.exceptions import AppError
 from app.database.connection import get_db
-from app.models import Conversation, Message, User
+from app.models import Conversation, Message, User, AgentExecution
 from app.schemas.productivity import ConversationIn
 from app.services.activity import record
 
@@ -59,6 +60,11 @@ def rename(conversation_id: UUID, body: ConversationIn,
 def delete(conversation_id: UUID, user: User = Depends(current_user),
            db: Session = Depends(get_db)):
     row = get_owned(db, Conversation, user, conversation_id)
+    linked = AgentExecution.conversation_id == row.id
+    if db.scalar(select(AgentExecution.id).where(
+            linked, AgentExecution.status.in_(("pending", "running"))).limit(1)):
+        raise AppError("CONFLICT", "Wait for the current reply to finish", 409)
+    db.execute(update(AgentExecution).where(linked).values(conversation_id=None))
     record(db, user.id, "conversation.deleted", {"conversation_id": uid(row.public_id)})
     db.delete(row)
     db.commit()

@@ -1,0 +1,52 @@
+<!doctype html>
+<input id="email" placeholder="email" />
+<input id="password" type="password" placeholder="password" />
+<input id="text" value="Give me three tips for planning my week" />
+<button id="go">Send</button>
+<pre id="out" style="white-space: pre-wrap"></pre>
+<script>
+  const api = "http://localhost:8000/api/v1";
+  const value = (id) => document.getElementById(id).value;
+  const out = document.getElementById("out");
+  async function post(path, body, headers = {}) {
+    const res = await fetch(api + path, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!json.success) {
+      out.textContent = json.error.message;
+      throw new Error(json.error.code);
+    }
+    return json.data;
+  }
+  document.getElementById("go").onclick = async () => {
+    out.textContent = "";
+    const login = await post("/auth/login", {
+      email: value("email"),
+      password: value("password"),
+    });
+    const auth = { Authorization: "Bearer " + login.access_token };
+    const run = await post(
+      "/agent/executions",
+      { instruction: value("text") },
+      { ...auth, "Idempotency-Key": crypto.randomUUID() },
+    );
+    const { ticket } = await post(
+      `/agent/executions/${run.id}/stream-ticket`,
+      {},
+      auth,
+    );
+    const ws = new WebSocket(
+      `${api.replace("http", "ws")}/agent/executions/${run.id}/stream?ticket=${ticket}`,
+    );
+    ws.onmessage = (message) => {
+      const { event, data } = JSON.parse(message.data);
+      if (event === "message.delta") out.textContent += data.text;
+      if (event === "message.completed") out.textContent = data.text;
+      if (event === "execution.status") document.title = data.status;
+    };
+  };
+</script>

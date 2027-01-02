@@ -25,12 +25,15 @@ class Message(IdMixin, PublicIdMixin, CreatedAtMixin, Base):
         ForeignKeyConstraint(["conversation_id", "user_id"],
                              ["conversations.id", "conversations.user_id"],
                              ondelete="CASCADE"),
+        ForeignKeyConstraint(["execution_id", "user_id"],
+                             ["agent_executions.id", "agent_executions.user_id"]),
         CheckConstraint("role IN ('user','assistant','tool')", name="role"),
     )
     user_id: Mapped[int] = user_fk()
     conversation_id: Mapped[int] = mapped_column(UBIGINT)
     role: Mapped[str] = mapped_column(String(20))
     content: Mapped[str] = mapped_column(MEDIUMTEXT)
+    execution_id: Mapped[int | None] = mapped_column(UBIGINT)
 
 
 class Task(IdMixin, PublicIdMixin, CreatedAtMixin, UpdatedAtMixin, Base):

@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     email_backend: str = "console"
     resend_api_key: str = ""
     email_from: str = ""
+    model_provider: str = "openai"
+    openai_api_key: str = ""
+    openai_model: str = "gpt-6-luna"
+    max_output_tokens: int = 2000
 
     @model_validator(mode="after")
     def check_production(self):

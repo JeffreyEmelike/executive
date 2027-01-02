@@ -8,6 +8,8 @@ os.environ["REDIS_URL"] = os.getenv("TEST_REDIS_URL", "redis://127.0.0.1:6379/1"
 os.environ["ENVIRONMENT"] = "test"
 os.environ["JWT_SECRET"] = "test-secret-that-is-at-least-32-characters"
 os.environ["COOKIE_SECURE"] = "false"
+os.environ["MODEL_PROVIDER"] = "fake"
+os.environ["OPENAI_API_KEY"] = ""
 
 import pytest
 from alembic import command
