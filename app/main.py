@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, auth, users, conversations, feed, reminders, tasks
+from app.api.routes import health, auth, users, conversations, feed, reminders, tasks, agent
 from app.core.config import get_settings
 from app.core.exceptions import register_error_handlers
 from app.core.logging import setup_logging
@@ -27,3 +27,4 @@ for module in (tasks, conversations, reminders, feed):
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
+app.include_router(agent.router, prefix="/api/v1")
