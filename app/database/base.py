@@ -1,8 +1,9 @@
 from datetime import datetime
 
 from sqlalchemy import MetaData, text
-from sqlalchemy.dialects.mysql import BIGINT, DATETIME
+from sqlalchemy.dialects.mysql import BIGINT, DATETIME, BINARY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from uuid import uuid4
 
 NOW = text("CURRENT_TIMESTAMP(6)")
 
@@ -28,3 +29,7 @@ class CreatedAtMixin:
 class UpdatedAtMixin:
     updated_at: Mapped[datetime] = mapped_column(
         DATETIME(fsp=6), server_default=NOW, onupdate=NOW)
+
+class PublicIdMixin:
+    public_id: Mapped[bytes] = mapped_column(
+        BINARY(16), unique=True, default=lambda: uuid4().bytes)
